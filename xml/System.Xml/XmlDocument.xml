@@ -3272,7 +3272,18 @@ The example uses the file, `books.xml`, as input.
  This method parses Document Type Definitions (DTDs), but does not do DTD or Schema validation. If you want validation to occur, you can create a validating <xref:System.Xml.XmlReader> instance by using the <xref:System.Xml.XmlReaderSettings> class and the <xref:System.Xml.XmlReader.Create*> method. For more information, see the Remarks section of the <xref:System.Xml.XmlReader> reference page.
 
 > [!IMPORTANT]
-> When the XML is from an untrusted source, set <xref:System.Xml.XmlDocument.XmlResolver?displayProperty=nameWithType> to `null` before calling `LoadXml` so that external document type definitions (DTDs) and entities are not resolved. For more information, see [CA3075: Insecure DTD processing](/dotnet/fundamentals/code-analysis/quality-rules/ca3075).
+> When the XML is from an untrusted source, load it through an <xref:System.Xml.XmlReader> whose <xref:System.Xml.XmlReaderSettings.XmlResolver?displayProperty=nameWithType> is set to <xref:System.Xml.XmlResolver.ThrowingResolver?displayProperty=nameWithType> (.NET 7 and later) or `null`, and pass that reader to <xref:System.Xml.XmlDocument.Load*>:
+>
+> ```csharp
+> XmlDocument doc = new XmlDocument();
+> // On .NET 7 or later, use XmlResolver.ThrowingResolver.
+> // On .NET Framework, set XmlResolver to null instead (ThrowingResolver isn't available).
+> XmlReaderSettings settings = new XmlReaderSettings { XmlResolver = XmlResolver.ThrowingResolver };
+> using XmlReader reader = XmlReader.Create(new StringReader(xml), settings);
+> doc.Load(reader);
+> ```
+>
+> For more information, see [CA3075: Insecure DTD processing](/dotnet/fundamentals/code-analysis/quality-rules/ca3075).
 
  If you want to load from a <xref:System.IO.Stream>, <xref:System.String>, <xref:System.IO.TextReader>, or <xref:System.Xml.XmlReader>, use the Load method instead of this method.
 
@@ -4722,7 +4733,7 @@ The following example displays the document.
  The `XmlResolver` can be used to load DTDs or expand entity references. Using the <xref:System.Xml.XmlResolver.Credentials?displayProperty=nameWithType> property, you can set credentials on the `XmlResolver` to access resources stored on a secure network resource.
 
 > [!IMPORTANT]
-> When the XML is from an untrusted source, set this property to `null` to prevent the `XmlDocument` from resolving external DTDs, entities, and schemas, or supply an <xref:System.Xml.XmlSecureResolver> that restricts the resources that can be accessed. For more information, see [CA3075: Insecure DTD processing](/dotnet/fundamentals/code-analysis/quality-rules/ca3075).
+> This property is honored by every <xref:System.Xml.XmlDocument.Load*> overload except the one that takes an <xref:System.Xml.XmlReader>, and by <xref:System.Xml.XmlDocument.LoadXml*>. On the <xref:System.Xml.XmlDocument.Load*> overload that takes an <xref:System.Xml.XmlReader>, this property is ignored and the reader's <xref:System.Xml.XmlReaderSettings.XmlResolver?displayProperty=nameWithType> is used instead. When the XML is from an untrusted source, set this property to <xref:System.Xml.XmlResolver.ThrowingResolver?displayProperty=nameWithType> (.NET 7 and later) or `null`, or load the XML through an <xref:System.Xml.XmlReader> configured the same way. For more information, see [CA3075: Insecure DTD processing](/dotnet/fundamentals/code-analysis/quality-rules/ca3075).
 
 - If the document was not loaded using an <xref:System.Xml.XmlReader> (that is, if it was loaded using a stream, file, and so on) the `XmlResolver` on the `XmlDocument` is always used.
 
