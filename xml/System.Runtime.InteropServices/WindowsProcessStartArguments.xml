@@ -108,6 +108,10 @@
       <Docs>
         <summary>Gets the original process start information so the callback can inspect additional settings.</summary>
         <value>The <see cref="T:System.Diagnostics.ProcessStartInfo" /> instance supplied to <see cref="M:System.Runtime.InteropServices.WindowsProcessStartArguments.Start(System.Diagnostics.ProcessStartInfo,System.Func{System.Runtime.InteropServices.WindowsProcessStartArguments,System.IntPtr})" />.</value>
+        <remarks>
+          <para>The runtime prepares the launch data, but the user-supplied callback is responsible for honoring all settings configured in this object when it creates the process. If the callback can't honor a setting, it must throw an exception without starting the process.</para>
+          <para>For example, if <see cref="P:System.Diagnostics.ProcessStartInfo.InheritedHandles" /> isn't <see langword="null" />, the callback must restrict inheritance to the standard handles and the handles in the list.</para>
+        </remarks>
       </Docs>
     </Member>
     <Member MemberName="StandardError">
@@ -201,6 +205,8 @@
         <summary>Prepares the command line, environment, and standard handles for a new process and invokes a callback to create it.</summary>
         <returns>A new <see cref="T:System.Diagnostics.Process" /> associated with the started process.</returns>
         <remarks>
+          <para>The runtime prepares the launch data, but <paramref name="callback" /> is responsible for honoring all settings configured in <paramref name="startInfo" /> when it creates the process. If the callback can't honor a setting, it must throw an exception without starting the process.</para>
+          <para>For example, if <see cref="P:System.Diagnostics.ProcessStartInfo.InheritedHandles" /> isn't <see langword="null" />, the callback must restrict inheritance to the standard handles and the handles in the list.</para>
           <para>The memory referenced by the pointer properties is valid only for the duration of the callback.</para>
           <para>The runtime holds an internal process-start lock while invoking the callback. Calling <see cref="T:System.Diagnostics.Process" /> APIs that start processes from within the callback can deadlock or throw an exception.</para>
         </remarks>
