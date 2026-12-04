@@ -28,8 +28,8 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>To be added.</summary>
-    <remarks>To be added.</remarks>
+    <summary>Provides the data prepared for a callback that starts a process on Unix.</summary>
+    <remarks>The <see cref="M:System.Runtime.InteropServices.UnixProcessStartArguments.Start(System.Diagnostics.ProcessStartInfo,System.Func{System.Runtime.InteropServices.UnixProcessStartArguments,System.Int32})" /> method populates this structure and passes it to the callback.</remarks>
   </Docs>
   <Members>
     <Member MemberName="Arguments">
@@ -53,9 +53,9 @@
         <ReturnType>System.Byte**</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>To be added.</summary>
-        <value>To be added.</value>
-        <remarks>To be added.</remarks>
+        <summary>Gets a pointer to the command-line arguments for the new process.</summary>
+        <value>A pointer to the <c>argv</c> array. The array ends with a null pointer, and each entry points to a null-terminated UTF-8 string.</value>
+        <remarks>The pointer and the memory it references are valid only for the duration of the callback.</remarks>
       </Docs>
     </Member>
     <Member MemberName="EnvironmentVariables">
@@ -79,9 +79,9 @@
         <ReturnType>System.Byte**</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>To be added.</summary>
-        <value>To be added.</value>
-        <remarks>To be added.</remarks>
+        <summary>Gets a pointer to the environment variables for the new process.</summary>
+        <value>A pointer to the <c>envp</c> array. The array ends with a null pointer, and each entry points to a null-terminated UTF-8 string of the form <c>name=value</c>.</value>
+        <remarks>The pointer and the memory it references are valid only for the duration of the callback.</remarks>
       </Docs>
     </Member>
     <Member MemberName="ProcessStartInfo">
@@ -106,9 +106,12 @@
         <ReturnType>System.Diagnostics.ProcessStartInfo</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>To be added.</summary>
-        <value>To be added.</value>
-        <remarks>To be added.</remarks>
+        <summary>Gets the original process start information so the callback can inspect additional settings.</summary>
+        <value>The <see cref="T:System.Diagnostics.ProcessStartInfo" /> instance supplied to <see cref="M:System.Runtime.InteropServices.UnixProcessStartArguments.Start(System.Diagnostics.ProcessStartInfo,System.Func{System.Runtime.InteropServices.UnixProcessStartArguments,System.Int32})" />.</value>
+        <remarks>
+          <para>The prepared arguments include a resolved executable path from <see cref="P:System.Diagnostics.ProcessStartInfo.FileName" />, an argument array built from <see cref="P:System.Diagnostics.ProcessStartInfo.FileName" /> and either <see cref="P:System.Diagnostics.ProcessStartInfo.Arguments" /> or <see cref="P:System.Diagnostics.ProcessStartInfo.ArgumentList" />, an environment array from <see cref="P:System.Diagnostics.ProcessStartInfo.Environment" />, and standard file descriptors selected using <see cref="P:System.Diagnostics.ProcessStartInfo.RedirectStandardInput" />, <see cref="P:System.Diagnostics.ProcessStartInfo.RedirectStandardOutput" />, <see cref="P:System.Diagnostics.ProcessStartInfo.RedirectStandardError" />, <see cref="P:System.Diagnostics.ProcessStartInfo.StandardInputHandle" />, <see cref="P:System.Diagnostics.ProcessStartInfo.StandardOutputHandle" />, and <see cref="P:System.Diagnostics.ProcessStartInfo.StandardErrorHandle" />.</para>
+          <para>Other <see cref="T:System.Diagnostics.ProcessStartInfo" /> settings aren't applied automatically when the callback creates the process. The callback is responsible for applying all other configured settings that affect process creation, as supported by the platform, including <see cref="P:System.Diagnostics.ProcessStartInfo.WorkingDirectory" /> and <see cref="P:System.Diagnostics.ProcessStartInfo.InheritedHandles" />. If <see cref="P:System.Diagnostics.ProcessStartInfo.InheritedHandles" /> isn't <see langword="null" />, the callback must restrict descriptor inheritance to the standard file descriptors and the handles in that list.</para>
+        </remarks>
       </Docs>
     </Member>
     <Member MemberName="ResolvedPath">
@@ -132,9 +135,9 @@
         <ReturnType>System.Byte*</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>To be added.</summary>
-        <value>To be added.</value>
-        <remarks>To be added.</remarks>
+        <summary>Gets a pointer to the resolved executable path.</summary>
+        <value>A pointer to a null-terminated UTF-8 string that contains the resolved executable path.</value>
+        <remarks>The pointer is valid only for the duration of the callback. Don't retain it after the callback returns.</remarks>
       </Docs>
     </Member>
     <Member MemberName="StandardError">
@@ -153,9 +156,8 @@
         <ReturnType>System.IntPtr</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>To be added.</summary>
-        <value>To be added.</value>
-        <remarks>To be added.</remarks>
+        <summary>Gets the file descriptor for the new process's standard error stream.</summary>
+        <value>The raw standard error file descriptor, or <c>-1</c> if no descriptor is supplied for that stream.</value>
       </Docs>
     </Member>
     <Member MemberName="StandardInput">
@@ -174,9 +176,8 @@
         <ReturnType>System.IntPtr</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>To be added.</summary>
-        <value>To be added.</value>
-        <remarks>To be added.</remarks>
+        <summary>Gets the file descriptor for the new process's standard input stream.</summary>
+        <value>The raw standard input file descriptor, or <c>-1</c> if no descriptor is supplied for that stream.</value>
       </Docs>
     </Member>
     <Member MemberName="StandardOutput">
@@ -195,9 +196,8 @@
         <ReturnType>System.IntPtr</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>To be added.</summary>
-        <value>To be added.</value>
-        <remarks>To be added.</remarks>
+        <summary>Gets the file descriptor for the new process's standard output stream.</summary>
+        <value>The raw standard output file descriptor, or <c>-1</c> if no descriptor is supplied for that stream.</value>
       </Docs>
     </Member>
     <Member MemberName="Start">
@@ -238,11 +238,20 @@
         <Parameter Name="callback" Type="System.Func&lt;System.Runtime.InteropServices.UnixProcessStartArguments,System.Int32&gt;" />
       </Parameters>
       <Docs>
-        <param name="startInfo">To be added.</param>
-        <param name="callback">To be added.</param>
-        <summary>To be added.</summary>
-        <returns>To be added.</returns>
-        <remarks>To be added.</remarks>
+        <param name="startInfo">The <see cref="T:System.Diagnostics.ProcessStartInfo" /> that specifies how to start the process.</param>
+        <param name="callback">A function that receives the prepared <see cref="T:System.Runtime.InteropServices.UnixProcessStartArguments" />, creates the process using a system call of its choice, and returns a positive process ID for the new process.</param>
+        <summary>Prepares the executable path, arguments, environment, and standard file descriptors for a new process and invokes a callback to create it.</summary>
+        <returns>A new <see cref="T:System.Diagnostics.Process" /> associated with the started process.</returns>
+        <remarks>
+          <para>The prepared arguments include a resolved executable path from <see cref="P:System.Diagnostics.ProcessStartInfo.FileName" />, an argument array built from <see cref="P:System.Diagnostics.ProcessStartInfo.FileName" /> and either <see cref="P:System.Diagnostics.ProcessStartInfo.Arguments" /> or <see cref="P:System.Diagnostics.ProcessStartInfo.ArgumentList" />, an environment array from <see cref="P:System.Diagnostics.ProcessStartInfo.Environment" />, and standard file descriptors selected using <see cref="P:System.Diagnostics.ProcessStartInfo.RedirectStandardInput" />, <see cref="P:System.Diagnostics.ProcessStartInfo.RedirectStandardOutput" />, <see cref="P:System.Diagnostics.ProcessStartInfo.RedirectStandardError" />, <see cref="P:System.Diagnostics.ProcessStartInfo.StandardInputHandle" />, <see cref="P:System.Diagnostics.ProcessStartInfo.StandardOutputHandle" />, and <see cref="P:System.Diagnostics.ProcessStartInfo.StandardErrorHandle" />.</para>
+          <para>Other <see cref="T:System.Diagnostics.ProcessStartInfo" /> settings aren't applied automatically when <paramref name="callback" /> creates the process. The callback is responsible for applying all other configured settings that affect process creation, as supported by the platform, including <see cref="P:System.Diagnostics.ProcessStartInfo.WorkingDirectory" /> and <see cref="P:System.Diagnostics.ProcessStartInfo.InheritedHandles" />. If <see cref="P:System.Diagnostics.ProcessStartInfo.InheritedHandles" /> isn't <see langword="null" />, the callback must restrict descriptor inheritance to the standard file descriptors and the handles in that list.</para>
+          <para>The memory referenced by the pointer properties is valid only for the duration of the callback.</para>
+          <para>The runtime holds an internal process-start lock while invoking the callback. Calling <see cref="T:System.Diagnostics.Process" /> APIs that start processes from within the callback can deadlock or throw an exception.</para>
+        </remarks>
+        <exception cref="T:System.ArgumentNullException"><paramref name="startInfo" /> or <paramref name="callback" /> is <see langword="null" />.</exception>
+        <exception cref="T:System.ArgumentException"><paramref name="callback" /> returns a process ID that's zero or negative.</exception>
+        <exception cref="T:System.InvalidOperationException"><see cref="P:System.Diagnostics.ProcessStartInfo.UseShellExecute" /> is <see langword="true" />.</exception>
+        <exception cref="T:System.PlatformNotSupportedException">The current platform doesn't support starting a process with a callback.</exception>
       </Docs>
     </Member>
   </Members>

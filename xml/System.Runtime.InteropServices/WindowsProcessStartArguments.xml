@@ -28,8 +28,8 @@
     </Attribute>
   </Attributes>
   <Docs>
-    <summary>To be added.</summary>
-    <remarks>To be added.</remarks>
+    <summary>Provides the data prepared for a callback that starts a process on Windows.</summary>
+    <remarks>The <see cref="M:System.Runtime.InteropServices.WindowsProcessStartArguments.Start(System.Diagnostics.ProcessStartInfo,System.Func{System.Runtime.InteropServices.WindowsProcessStartArguments,System.IntPtr})" /> method populates this structure and passes it to the callback.</remarks>
   </Docs>
   <Members>
     <Member MemberName="Arguments">
@@ -53,9 +53,9 @@
         <ReturnType>System.Char*</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>To be added.</summary>
-        <value>To be added.</value>
-        <remarks>To be added.</remarks>
+        <summary>Gets a pointer to the command line for the new process.</summary>
+        <value>A pointer to a null-terminated UTF-16 string that contains the full command line, including the executable.</value>
+        <remarks>The pointer is valid only for the duration of the callback.</remarks>
       </Docs>
     </Member>
     <Member MemberName="EnvironmentVariables">
@@ -79,9 +79,9 @@
         <ReturnType>System.Char*</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>To be added.</summary>
-        <value>To be added.</value>
-        <remarks>To be added.</remarks>
+        <summary>Gets a pointer to the environment block for the new process.</summary>
+        <value>A pointer to a UTF-16 environment block, or <see langword="null" /> if no block is supplied. Each entry has the form <c>name=value</c> and ends with a null character. An extra null character terminates the block.</value>
+        <remarks>The pointer is valid only for the duration of the callback. If you pass the block to <see href="https://learn.microsoft.com/windows/win32/api/processthreadsapi/nf-processthreadsapi-createprocessw">CreateProcessW</see>, specify the <c>CREATE_UNICODE_ENVIRONMENT</c> flag.</remarks>
       </Docs>
     </Member>
     <Member MemberName="ProcessStartInfo">
@@ -106,9 +106,12 @@
         <ReturnType>System.Diagnostics.ProcessStartInfo</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>To be added.</summary>
-        <value>To be added.</value>
-        <remarks>To be added.</remarks>
+        <summary>Gets the original process start information so the callback can inspect additional settings.</summary>
+        <value>The <see cref="T:System.Diagnostics.ProcessStartInfo" /> instance supplied to <see cref="M:System.Runtime.InteropServices.WindowsProcessStartArguments.Start(System.Diagnostics.ProcessStartInfo,System.Func{System.Runtime.InteropServices.WindowsProcessStartArguments,System.IntPtr})" />.</value>
+        <remarks>
+          <para>The prepared arguments include a command line built from <see cref="P:System.Diagnostics.ProcessStartInfo.FileName" /> and either <see cref="P:System.Diagnostics.ProcessStartInfo.Arguments" /> or <see cref="P:System.Diagnostics.ProcessStartInfo.ArgumentList" />, an environment block from <see cref="P:System.Diagnostics.ProcessStartInfo.Environment" /> (or <see langword="null" /> when no custom block is supplied), and standard handles selected using <see cref="P:System.Diagnostics.ProcessStartInfo.RedirectStandardInput" />, <see cref="P:System.Diagnostics.ProcessStartInfo.RedirectStandardOutput" />, <see cref="P:System.Diagnostics.ProcessStartInfo.RedirectStandardError" />, <see cref="P:System.Diagnostics.ProcessStartInfo.StandardInputHandle" />, <see cref="P:System.Diagnostics.ProcessStartInfo.StandardOutputHandle" />, and <see cref="P:System.Diagnostics.ProcessStartInfo.StandardErrorHandle" />.</para>
+          <para>Other <see cref="T:System.Diagnostics.ProcessStartInfo" /> settings aren't applied automatically when the callback creates the process. The callback is responsible for applying all other configured settings that affect process creation, as supported by the platform, including <see cref="P:System.Diagnostics.ProcessStartInfo.WorkingDirectory" /> and <see cref="P:System.Diagnostics.ProcessStartInfo.InheritedHandles" />. If <see cref="P:System.Diagnostics.ProcessStartInfo.InheritedHandles" /> isn't <see langword="null" />, the callback must restrict inheritance to the standard handles and the handles in that list.</para>
+        </remarks>
       </Docs>
     </Member>
     <Member MemberName="StandardError">
@@ -127,9 +130,8 @@
         <ReturnType>System.IntPtr</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>To be added.</summary>
-        <value>To be added.</value>
-        <remarks>To be added.</remarks>
+        <summary>Gets the handle for the new process's standard error stream.</summary>
+        <value>The raw standard error handle.</value>
       </Docs>
     </Member>
     <Member MemberName="StandardInput">
@@ -148,9 +150,8 @@
         <ReturnType>System.IntPtr</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>To be added.</summary>
-        <value>To be added.</value>
-        <remarks>To be added.</remarks>
+        <summary>Gets the handle for the new process's standard input stream.</summary>
+        <value>The raw standard input handle.</value>
       </Docs>
     </Member>
     <Member MemberName="StandardOutput">
@@ -169,9 +170,8 @@
         <ReturnType>System.IntPtr</ReturnType>
       </ReturnValue>
       <Docs>
-        <summary>To be added.</summary>
-        <value>To be added.</value>
-        <remarks>To be added.</remarks>
+        <summary>Gets the handle for the new process's standard output stream.</summary>
+        <value>The raw standard output handle.</value>
       </Docs>
     </Member>
     <Member MemberName="Start">
@@ -200,11 +200,20 @@
         <Parameter Name="callback" Type="System.Func&lt;System.Runtime.InteropServices.WindowsProcessStartArguments,System.IntPtr&gt;" />
       </Parameters>
       <Docs>
-        <param name="startInfo">To be added.</param>
-        <param name="callback">To be added.</param>
-        <summary>To be added.</summary>
-        <returns>To be added.</returns>
-        <remarks>To be added.</remarks>
+        <param name="startInfo">The <see cref="T:System.Diagnostics.ProcessStartInfo" /> that specifies how to start the process.</param>
+        <param name="callback">A function that receives the prepared <see cref="T:System.Runtime.InteropServices.WindowsProcessStartArguments" />, creates the process using a system call of its choice, and returns a valid handle to the new process.</param>
+        <summary>Prepares the command line, environment, and standard handles for a new process and invokes a callback to create it.</summary>
+        <returns>A new <see cref="T:System.Diagnostics.Process" /> associated with the started process.</returns>
+        <remarks>
+          <para>The prepared arguments include a command line built from <see cref="P:System.Diagnostics.ProcessStartInfo.FileName" /> and either <see cref="P:System.Diagnostics.ProcessStartInfo.Arguments" /> or <see cref="P:System.Diagnostics.ProcessStartInfo.ArgumentList" />, an environment block from <see cref="P:System.Diagnostics.ProcessStartInfo.Environment" /> (or <see langword="null" /> when no custom block is supplied), and standard handles selected using <see cref="P:System.Diagnostics.ProcessStartInfo.RedirectStandardInput" />, <see cref="P:System.Diagnostics.ProcessStartInfo.RedirectStandardOutput" />, <see cref="P:System.Diagnostics.ProcessStartInfo.RedirectStandardError" />, <see cref="P:System.Diagnostics.ProcessStartInfo.StandardInputHandle" />, <see cref="P:System.Diagnostics.ProcessStartInfo.StandardOutputHandle" />, and <see cref="P:System.Diagnostics.ProcessStartInfo.StandardErrorHandle" />.</para>
+          <para>Other <see cref="T:System.Diagnostics.ProcessStartInfo" /> settings aren't applied automatically when <paramref name="callback" /> creates the process. The callback is responsible for applying all other configured settings that affect process creation, as supported by the platform, including <see cref="P:System.Diagnostics.ProcessStartInfo.WorkingDirectory" /> and <see cref="P:System.Diagnostics.ProcessStartInfo.InheritedHandles" />. If <see cref="P:System.Diagnostics.ProcessStartInfo.InheritedHandles" /> isn't <see langword="null" />, the callback must restrict inheritance to the standard handles and the handles in that list.</para>
+          <para>The memory referenced by the pointer properties is valid only for the duration of the callback.</para>
+          <para>The runtime holds an internal process-start lock while invoking the callback. Calling <see cref="T:System.Diagnostics.Process" /> APIs that start processes from within the callback can deadlock or throw an exception.</para>
+        </remarks>
+        <exception cref="T:System.ArgumentNullException"><paramref name="startInfo" /> or <paramref name="callback" /> is <see langword="null" />.</exception>
+        <exception cref="T:System.ArgumentException"><paramref name="callback" /> returns an invalid process handle.</exception>
+        <exception cref="T:System.InvalidOperationException"><see cref="P:System.Diagnostics.ProcessStartInfo.UseShellExecute" /> is <see langword="true" />.</exception>
+        <exception cref="T:System.PlatformNotSupportedException">The current platform isn't Windows.</exception>
       </Docs>
     </Member>
   </Members>
