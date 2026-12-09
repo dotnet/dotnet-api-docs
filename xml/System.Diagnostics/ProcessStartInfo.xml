@@ -856,7 +856,9 @@ This property cannot be used together with <xref:System.Diagnostics.ProcessStart
 
 On Windows, the behavior is implemented using Job Objects with the [JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE](https://learn.microsoft.com/windows/win32/api/winnt/ns-winnt-jobobject_basic_limit_information) flag.
 
-On Linux and Android, the behavior is implemented using `prctl(PR_SET_PDEATHSIG)`.
+On Linux and Android, `prctl(PR_SET_PDEATHSIG)` configures the kernel to signal the child process when the thread that created it exits. To tie that signal to the lifetime of the parent process, the runtime creates a dedicated native thread on the first launch attempt with this property set to `true`. The runtime reuses the thread for later launches with the property enabled and keeps it alive until the parent process exits.
+
+The dedicated thread inherits thread-specific attributes, such as the `no_new_privs` flag, from the thread that creates it, and the child processes it launches inherit them in turn. Changes that other threads make later don't affect those child processes unless the changes apply to every thread in the process.
           ]]></format>
         </remarks>
       </Docs>
