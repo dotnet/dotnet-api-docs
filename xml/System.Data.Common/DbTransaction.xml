@@ -498,7 +498,7 @@
       <Docs>
         <param name="savepointName">The name of the savepoint to release.</param>
         <summary>Destroys a savepoint previously defined in the current transaction. This allows the system to reclaim some resources before the transaction ends.</summary>
-        <remarks>To be added.</remarks>
+        <remarks>The base implementation does nothing. An implementation can override this method to release a savepoint.</remarks>
       </Docs>
     </Member>
     <Member MemberName="ReleaseAsync">
@@ -530,7 +530,7 @@
         <param name="cancellationToken">An optional token to cancel the asynchronous operation. The default value is <see cref="P:System.Threading.CancellationToken.None" />.</param>
         <summary>Destroys a savepoint previously defined in the current transaction. This allows the system to reclaim some resources before the transaction ends.</summary>
         <returns>A <see cref="T:System.Threading.Tasks.Task" /> representing the asynchronous operation.</returns>
-        <remarks>This method stores in the task it returns all non-usage exceptions that the method's synchronous counterpart can throw. If an exception is stored into the returned task, that exception will be thrown when the task is awaited. Usage exceptions, such as <see cref="T:System.ArgumentException" />, are still thrown synchronously. For the stored exceptions, see the exceptions thrown by <see cref="M:System.Data.Common.DbTransaction.Release(System.String)" />.</remarks>
+        <remarks>The base implementation returns a canceled task if cancellation has already been requested; otherwise, it calls <see cref="M:System.Data.Common.DbTransaction.Release(System.String)" />. Any exception thrown by <see cref="M:System.Data.Common.DbTransaction.Release(System.String)" />, including usage exceptions such as <see cref="T:System.ArgumentException" />, is stored in the task it returns rather than thrown synchronously, and is thrown when the task is awaited. For the exceptions that <see cref="M:System.Data.Common.DbTransaction.Release(System.String)" /> can throw, see its documentation.</remarks>
         <exception cref="T:System.OperationCanceledException">The cancellation token was canceled. This exception is stored into the returned task.</exception>
       </Docs>
     </Member>
@@ -776,10 +776,10 @@
       </ReturnValue>
       <Docs>
         <summary>Gets a value that indicates whether this <see cref="T:System.Data.Common.DbTransaction" /> instance supports database savepoints.
-            If <see langword="false" />, the methods <see cref="M:System.Data.Common.DbTransaction.SaveAsync(System.String,System.Threading.CancellationToken)" />, <see cref="M:System.Data.Common.DbTransaction.RollbackAsync(System.String,System.Threading.CancellationToken)" /> and <see cref="M:System.Data.Common.DbTransaction.ReleaseAsync(System.String,System.Threading.CancellationToken)" /> as well as their synchronous counterparts are expected to throw <see cref="T:System.NotSupportedException" />.</summary>
+            If <see langword="false" />, the methods <see cref="M:System.Data.Common.DbTransaction.SaveAsync(System.String,System.Threading.CancellationToken)" /> and <see cref="M:System.Data.Common.DbTransaction.RollbackAsync(System.String,System.Threading.CancellationToken)" /> as well as their synchronous counterparts are expected to throw <see cref="T:System.NotSupportedException" />.</summary>
         <value>
           <see langword="true" /> if this <see cref="T:System.Data.Common.DbTransaction" /> instance supports database savepoints; otherwise, <see langword="false" />.</value>
-        <remarks>To be added.</remarks>
+        <remarks>The base implementation of <see cref="M:System.Data.Common.DbTransaction.Release(System.String)" /> does nothing. The base implementation of <see cref="M:System.Data.Common.DbTransaction.ReleaseAsync(System.String,System.Threading.CancellationToken)" /> returns a canceled task if cancellation has already been requested; otherwise, it calls <see cref="M:System.Data.Common.DbTransaction.Release(System.String)" />.</remarks>
       </Docs>
     </Member>
     <Member MemberName="System.Data.IDbTransaction.Connection">
