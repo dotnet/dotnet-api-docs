@@ -35,7 +35,9 @@ public class rfc2898test
             //data1 can be a string or contents of a file.
             string data1 = "Some test data";
             //<SNIPPET3>
-            //The legacy default iteration count is 1000 so the two methods use the same iteration count.
+            // The legacy default iteration count is 1000, so the two methods use the
+            // same iteration count. In production code, use the highest iteration
+            // count your system can tolerate, as NIST SP 800-132 recommends.
             int myIterations = 1000;
             //</SNIPPET6>		
             //<SNIPPET2>
