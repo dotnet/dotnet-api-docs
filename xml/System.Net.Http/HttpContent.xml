@@ -64,7 +64,16 @@
 
 5.  <xref:System.Net.Http.Json.JsonContent> - A content that serializes objects as `application/json` `Content-Type` with `UTF-8` encoding by default.
 
- HTTP content class can be derived by a user to provide custom content serialization logic.
+### Implement custom request content
+
+When you derive from <xref:System.Net.Http.HttpContent> to write a request body, don't assume that each call to <xref:System.Net.Http.HttpClient.SendAsync*> invokes <xref:System.Net.Http.HttpContent.SerializeToStreamAsync*> exactly once.
+
+- The handler might skip serialization. For example, with `Expect: 100-continue`, the server can reject the request before the client sends the body.
+- The handler might call `SerializeToStreamAsync` again to retry a request or follow a redirect that preserves the body. If your content supports replay, make sure each call can write the same data from the beginning. A stream that's already been read to the end won't do that automatically.
+
+With HTTP/2, `SendAsync` can complete successfully while `SerializeToStreamAsync` is still running. Even reading the entire response doesn't guarantee that the client has finished writing the request. Keep buffers and streams available until all serialization operations that use them have finished. If you track completion yourself, account for requests that never start serialization and for serialization that starts after `SendAsync` completes.
+
+When streaming a request body, if you need the server to receive the request headers before you can produce the first body bytes, await `FlushAsync` on the stream passed to `SerializeToStreamAsync` before waiting for the server.
 
 ## Examples
 
